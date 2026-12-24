@@ -1,4 +1,10 @@
 #!/bin/bash
+set -e
+
+echo "Setting permissions"
+
+chown springboot:springboot /opt/springboot/app.jar
+chmod 500 /opt/springboot/app.jar
 
 cat > /etc/systemd/system/springboot.service <<'EOF'
 [Unit]
@@ -20,3 +26,5 @@ EOF
 systemctl daemon-reload
 systemctl enable springboot
 systemctl restart springboot
+
+echo "Spring Boot application started"

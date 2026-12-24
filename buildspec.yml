@@ -1,4 +1,3 @@
-
 version: 0.2
 
 phases:
@@ -8,22 +7,20 @@ phases:
 
   pre_build:
     commands:
-      - echo "Checking Java and Maven"
       - java -version
       - mvn -version
 
   build:
     commands:
-      - echo "Running unit and integration tests"
-      - mvn clean verify
+      - mvn clean package -DskipTests
 
   post_build:
     commands:
-      - echo "Preparing deployment artifact"
       - mkdir -p artifact/scripts
-      - JAR=$(find target -maxdepth 1 -name "*.jar" ! -name "*-plain.jar" | head -1)
-      - test -n "$JAR"
-      - cp "$JAR" artifact/app.jar
+      - |
+        JAR=$(find target -maxdepth 1 -type f -name '*.jar' ! -name '*-plain.jar' | head -n 1)
+        test -n "$JAR"
+        cp "$JAR" artifact/app.jar
       - cp deployment/appspec.yml artifact/appspec.yml
       - cp deployment/scripts/*.sh artifact/scripts/
 

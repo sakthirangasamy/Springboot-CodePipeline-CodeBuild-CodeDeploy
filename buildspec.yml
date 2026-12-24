@@ -1,0 +1,31 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      java: corretto21
+
+  pre_build:
+    commands:
+      - echo "Starting Maven tests"
+      - mvn test
+
+  build:
+    commands:
+      - echo "Creating Spring Boot JAR"
+      - mvn clean package -DskipTests
+      - mkdir -p artifact/scripts
+      - cp target/*.jar artifact/app.jar
+      - cp deployment/appspec.yml artifact/appspec.yml
+      - cp deployment/scripts/*.sh artifact/scripts/
+
+  post_build:
+    commands:
+      - echo "Build completed successfully"
+
+artifacts:
+  base-directory: artifact
+  files:
+    - app.jar
+    - appspec.yml
+    - scripts/*.sh

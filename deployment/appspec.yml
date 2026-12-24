@@ -1,3 +1,4 @@
+
 version: 0.0
 
 os: linux
@@ -7,14 +8,18 @@ files:
     destination: /opt/springboot
 
 hooks:
-
   ApplicationStop:
     - location: scripts/stop.sh
       timeout: 60
       runas: root
 
   BeforeInstall:
-    - location: scripts/prepare.sh
+    - location: scripts/before_install.sh
+      timeout: 60
+      runas: root
+
+  AfterInstall:
+    - location: scripts/after_install.sh
       timeout: 60
       runas: root
 
@@ -24,6 +29,6 @@ hooks:
       runas: root
 
   ValidateService:
-    - location: scripts/health.sh
-      timeout: 90
+    - location: scripts/validate.sh
+      timeout: 120
       runas: root

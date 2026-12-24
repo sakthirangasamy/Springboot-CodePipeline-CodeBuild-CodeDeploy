@@ -1,3 +1,4 @@
+
 version: 0.2
 
 phases:
@@ -7,21 +8,24 @@ phases:
 
   pre_build:
     commands:
-      - echo "Starting Maven tests"
-      - mvn test
+      - echo "Checking Java and Maven"
+      - java -version
+      - mvn -version
 
   build:
     commands:
-      - echo "Creating Spring Boot JAR"
-      - mvn clean package -DskipTests
-      - mkdir -p artifact/scripts
-      - cp target/*.jar artifact/app.jar
-      - cp deployment/appspec.yml artifact/appspec.yml
-      - cp deployment/scripts/*.sh artifact/scripts/
+      - echo "Running unit and integration tests"
+      - mvn clean verify
 
   post_build:
     commands:
-      - echo "Build completed successfully"
+      - echo "Preparing deployment artifact"
+      - mkdir -p artifact/scripts
+      - JAR=$(find target -maxdepth 1 -name "*.jar" ! -name "*-plain.jar" | head -1)
+      - test -n "$JAR"
+      - cp "$JAR" artifact/app.jar
+      - cp deployment/appspec.yml artifact/appspec.yml
+      - cp deployment/scripts/*.sh artifact/scripts/
 
 artifacts:
   base-directory: artifact

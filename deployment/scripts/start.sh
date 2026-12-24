@@ -1,16 +1,15 @@
 #!/bin/bash
 
-set -e
-
-cat > /etc/systemd/system/springboot-cicd-demo.service <<'EOF'
+cat > /etc/systemd/system/springboot.service <<'EOF'
 [Unit]
-Description=Spring Boot CI/CD Demo
+Description=Spring Boot Application
 After=network.target
 
 [Service]
-User=root
-WorkingDirectory=/opt/springboot-cicd-demo
-ExecStart=/usr/bin/java -jar /opt/springboot-cicd-demo/springboot-cicd-demo.jar
+User=springboot
+WorkingDirectory=/opt/springboot
+EnvironmentFile=/etc/springboot.env
+ExecStart=/usr/bin/java -jar /opt/springboot/app.jar
 Restart=always
 RestartSec=10
 
@@ -19,7 +18,5 @@ WantedBy=multi-user.target
 EOF
 
 systemctl daemon-reload
-systemctl enable springboot-cicd-demo
-systemctl restart springboot-cicd-demo
-
-echo "Spring Boot application started"
+systemctl enable springboot
+systemctl restart springboot
